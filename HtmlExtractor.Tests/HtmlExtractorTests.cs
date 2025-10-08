@@ -125,6 +125,24 @@ namespace HtmlExtractor.Tests
         }
 
         [TestMethod]
+        public void ExtractHtmlContent_HtmlTag_Inside_PlainText_ReturnsSameText()
+        {
+            var html = "This is plain text with no HTML<html><body><img src='one.jpg'><img src='two.png'></body></html> tags.";
+            var expected = "This is plain text with no HTML tags.";
+            var actual = _extractor.ExtractHtmlContent(html);
+            Assert.AreEqual(expected, actual.Trim());
+        }
+
+        [TestMethod]
+        public void ExtractHtmlContent_HtmlTag_With_InnerText_Inside_PlainText_ReturnsSameText()
+        {
+            var html = "This is plain text with no HTML<html><body>this is a sample <img src='two.png'></body></html> tags.";
+            var expected = "This is plain text with no HTML this is a sample tags.";
+            var actual = _extractor.ExtractHtmlContent(html);
+            Assert.AreEqual(expected, actual.Trim());
+        }
+
+        [TestMethod]
         public void ExtractImageSources_MultipleImages_ReturnsAllSources()
         {
             var html = "<html><body><img src='one.jpg'><img src='two.png'></body></html>";
