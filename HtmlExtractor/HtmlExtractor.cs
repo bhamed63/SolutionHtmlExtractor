@@ -56,8 +56,10 @@ namespace HtmlExtractor
             {
                 if (child.NodeType == HtmlNodeType.Text)
                 {
+                    // First, decode any HTML entities.
+                    var deEntitizedText = HtmlEntity.DeEntitize(child.InnerText);
                     // Normalize all whitespace (spaces, tabs, newlines) to a single space, then trim any leading/trailing space.
-                    var text = Regex.Replace(child.InnerText, @"\s+", " ").Trim();
+                    var text = Regex.Replace(deEntitizedText, @"\s+", " ").Trim();
 
                     if (!string.IsNullOrEmpty(text))
                     {

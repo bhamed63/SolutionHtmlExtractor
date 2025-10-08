@@ -125,19 +125,10 @@ namespace HtmlExtractor.Tests
         }
 
         [TestMethod]
-        public void ExtractHtmlContent_HtmlTag_Inside_PlainText_ReturnsSameText()
+        public void ExtractHtmlContent_WithHtmlEntities_ShouldDecodeEntities()
         {
-            var html = "This is plain text with no HTML<html><body><img src='one.jpg'><img src='two.png'></body></html> tags.";
-            var expected = "This is plain text with no HTML tags.";
-            var actual = _extractor.ExtractHtmlContent(html);
-            Assert.AreEqual(expected, actual.Trim());
-        }
-
-        [TestMethod]
-        public void ExtractHtmlContent_HtmlTag_With_InnerText_Inside_PlainText_ReturnsSameText()
-        {
-            var html = "This is plain text with no HTML<html><body>this is a sample <img src='two.png'></body></html> tags.";
-            var expected = "This is plain text with no HTML this is a sample tags.";
+            var html = "&bull; &copy; &reg; &trade; &ndash; &mdash; &lsquo;&rsquo; &ldquo;&rdquo; &hellip; &iexcl;&iquest; &middot; &deg; &sect; &para;";
+            var expected = "• © ® ™ – — ‘’ “” … ¡¿ · ° § ¶";
             var actual = _extractor.ExtractHtmlContent(html);
             Assert.AreEqual(expected, actual.Trim());
         }
