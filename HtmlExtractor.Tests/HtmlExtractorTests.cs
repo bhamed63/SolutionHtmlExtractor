@@ -98,6 +98,33 @@ namespace HtmlExtractor.Tests
         }
 
         [TestMethod]
+        public void ExtractHtmlContent_PlainTextWithHtml_ReturnsFormattedContent()
+        {
+            var html = "This is some plain text with a <p>paragraph</p> inside it.";
+            var expected = "This is some plain text with a\nparagraph\ninside it.";
+            var actual = _extractor.ExtractHtmlContent(html);
+            Assert.AreEqual(expected, actual.Replace("\r", "").Trim());
+        }
+
+        [TestMethod]
+        public void ExtractHtmlContent_HtmlFragment_ReturnsFormattedContent()
+        {
+            var html = "<p>First paragraph.</p><div>Second paragraph.</div>";
+            var expected = "First paragraph.\nSecond paragraph.";
+            var actual = _extractor.ExtractHtmlContent(html);
+            Assert.AreEqual(expected, actual.Replace("\r", "").Trim());
+        }
+
+        [TestMethod]
+        public void ExtractHtmlContent_PlainTextOnly_ReturnsSameText()
+        {
+            var html = "This is plain text with no HTML tags.";
+            var expected = "This is plain text with no HTML tags.";
+            var actual = _extractor.ExtractHtmlContent(html);
+            Assert.AreEqual(expected, actual.Trim());
+        }
+
+        [TestMethod]
         public void ExtractImageSources_MultipleImages_ReturnsAllSources()
         {
             var html = "<html><body><img src='one.jpg'><img src='two.png'></body></html>";

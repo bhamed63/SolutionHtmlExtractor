@@ -20,11 +20,11 @@ namespace HtmlExtractor
         {
             var doc = new HtmlDocument();
             doc.LoadHtml(html);
-            var body = doc.DocumentNode.SelectSingleNode("//body");
-            if (body == null) return string.Empty;
+            var rootNode = doc.DocumentNode;
+            if (rootNode == null) return string.Empty;
 
             var sb = new StringBuilder();
-            RecursiveExtract(body, sb, 0);
+            RecursiveExtract(rootNode, sb, 0);
 
             // Final cleanup: remove leading/trailing whitespace and collapse multiple newlines.
             var result = sb.ToString().Trim();
@@ -33,7 +33,8 @@ namespace HtmlExtractor
 
         private void RecursiveExtract(HtmlNode node, StringBuilder sb, int level)
         {
-            if (level > 5) return;
+            // Increased recursion limit to handle full documents starting from the root.
+            if (level > 10) return;
 
             // Pre-order traversal action for block-level elements
             if (level > 0 && IsBlockLevel(node))
@@ -62,7 +63,6 @@ namespace HtmlExtractor
                     {
                         sb.Append(text);
                         // Add a trailing space to separate words, *unless* we are inside a TR.
-                        // The goal in a TR is to concatenate text from different cells, e.g., "One" and "Two" become "OneTwo".
                         if (!IsDescendantOf(child, "tr"))
                         {
                             sb.Append(" ");
@@ -72,6 +72,19 @@ namespace HtmlExtractor
                 else if (child.NodeType == HtmlNodeType.Element)
                 {
                     RecursiveExtract(child, sb, level + 1);
+                }
+            }
+
+            // Post-order traversal action for block-level elements (ensures newline after)
+            if (level > 0 && IsBlockLevel(node))
+            {
+                if (sb.Length > 0 && !sb.ToString().EndsWith(Environment.NewLine))
+                {
+                    if (sb.Length > 0 && sb[sb.Length - 1] == ' ')
+                    {
+                        sb.Length--;
+                    }
+                    sb.AppendLine();
                 }
             }
         }
